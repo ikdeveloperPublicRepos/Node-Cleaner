@@ -64,10 +64,10 @@ ipcMain.handle('scan-folder', async (event, folderPath) => {
 })
 
 ipcMain.handle('select-folder', async () => {
-  const result = await dialog.showOpenDialog({
+  const mainWindow = BrowserWindow.getFocusedWindow()
+  const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openDirectory']
   })
-
   return result.canceled ? null : result.filePaths[0]
 })
 
