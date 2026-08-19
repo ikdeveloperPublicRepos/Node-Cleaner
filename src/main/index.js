@@ -46,7 +46,7 @@ async function scanForNodeModules(directoryPath, results, sender) {
   }
 }
 
-ipcMain.handle('scan-folder', async (event, folderPath) => {
+ipcMain.handle('scan-folder', async (_, folderPath) => {
   if (typeof folderPath !== 'string' || !folderPath.trim()) {
     throw new TypeError('A folder path is required')
   }
@@ -58,14 +58,21 @@ ipcMain.handle('scan-folder', async (event, folderPath) => {
     throw new Error('The provided path is not a directory')
   }
 
+  const win = BrowserWindow.getAllWindows()[0]
+  const sender = (channel, data) => {
+    if (win && !win.isDestroyed()) {
+      win.webContents.send(channel, data)
+    }
+  }
+
   const results = []
-  await scanForNodeModules(resolvedPath, results, event.sender.send)
+  await scanForNodeModules(resolvedPath, results, sender)
   return results
 })
 
 ipcMain.handle('select-folder', async () => {
-  const mainWindow = BrowserWindow.getFocusedWindow()
-  const result = await dialog.showOpenDialog(mainWindow, {
+  const win = BrowserWindow.getAllWindows()[0]
+  const result = await dialog.showOpenDialog(win, {
     properties: ['openDirectory']
   })
   return result.canceled ? null : result.filePaths[0]
